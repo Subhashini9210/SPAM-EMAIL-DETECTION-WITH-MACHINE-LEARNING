@@ -9,14 +9,22 @@ metrics.
 ## Before presenting the email project
 
 - [ ] Follow `SETUP_INSTRUCTIONS.md` from a clean virtual environment.
-- [ ] Re-run the email training pipeline on the documented SpamAssassin corpus.
+- [ ] If reproducing the email score, download and extract the Apache
+  SpamAssassin `easy_ham_2` and `spam_2` archives into one directory, preserving
+  those folder names, then train with
+  `python train_model.py path/to/extracted-corpus`.
 - [ ] Confirm the corpus size, split, confusion matrix, and metrics before
   quoting a score.
 - [ ] Describe the 1.25 decision-margin abstention results as exploratory; the
   threshold was chosen after viewing the hold-out results.
 - [ ] Explain the limitations: historical data, text-only input, and no
   independent modern-email evaluation.
-- [ ] Run `python manage.py test` and verify the Django app can load its model.
+- [ ] Run `python manage.py test` from the repository root.
+- [ ] Verify the app can load a model:
+  ```bash
+  python manage.py shell -c "from detector.views import get_model; model = get_model(); assert model is not None; print(type(model).__name__)"
+  ```
+  This check is separate from the Django tests, which mock model predictions.
 
 ## Before presenting the SMS project
 
