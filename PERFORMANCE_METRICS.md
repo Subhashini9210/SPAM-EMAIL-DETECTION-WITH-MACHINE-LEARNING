@@ -1,112 +1,45 @@
-# 📊 Performance Metrics - Spam Email Detection Model
+# Email Classifier Performance
 
-## Model Performance Summary
+## Reported hold-out evaluation
 
-### Evaluation Metrics
+The repository README reports the following results for the bundled email
+classifier. The model was trained on 2,796 messages from the Apache SpamAssassin
+`easy_ham_2` and `spam_2` folders. Evaluation used a stratified 80/20 split with
+random seed 42.
 
-| Metric | Value | Interpretation |
-|--------|-------|-----------------|
-| **Accuracy** | _TBD_ | Overall correctness of predictions |
-| **Precision** | _TBD_ | True positives / (True positives + False positives) |
-| **Recall** | _TBD_ | True positives / (True positives + False negatives) |
-| **F1 Score (Weighted)** | _TBD_ | Harmonic mean of precision and recall |
-| **Cross-Validation F1 (5-fold)** | _TBD_ | Model robustness across different data splits |
+| Metric | Reported result |
+| --- | ---: |
+| Accuracy | 97.86% |
+| Spam precision | 98.55% |
+| Spam recall | 97.14% |
+| Spam F1 | 97.84% |
+| Hold-out messages | 560 |
 
----
+Confusion matrix (true labels in rows, predicted labels in columns; ham then
+spam):
 
-## Dataset Information
+```text
+             Predicted ham  Predicted spam
+True ham             276               4
+True spam              8             272
+```
 
-- **Dataset**: UCI SMS Spam Collection
-- **Total Messages**: 5,574
-- **Spam Messages**: 747 (~13.4%)
-- **Ham Messages**: 4,827 (~86.6%)
-- **Train/Test Split**: 80/20 (stratified)
+The classifier uses a scikit-learn pipeline with TF-IDF unigram/bigram features
+and class-weighted Logistic Regression. The hold-out scores are a reference
+reported for the bundled model, not an independently reproduced result in this
+document. The corpus is older and does not establish performance on current
+email.
 
----
+The app also abstains on low-margin predictions. Its margin threshold was
+selected after looking at held-out results. The evaluation note in
+`templates/model eva/accuracy_report.md` reports 75.7% coverage and 100%
+accuracy among classified messages at a 1.25 margin. These are exploratory
+figures, not independent validation, and should not be presented without this
+caveat. Cross-validation results have not been reported.
 
-## Model Configuration
+## Separate SMS classifier
 
-### Text Processing
-- **Vectorizer**: CountVectorizer
-- **Stop Words**: English
-- **N-gram Range**: (1, 2) - Unigrams and Bigrams
-- **Max Features**: Unlimited
-
-### Classification Algorithm
-- **Model**: Multinomial Naive Bayes
-- **Alpha (Smoothing)**: 0.5
-- **Training Algorithm**: Document frequency-based
-
----
-
-## How to Generate Metrics
-
-1. **Download the dataset**:
-   ```bash
-   python spam-detection/src/spam_detection/download_data.py
-   ```
-
-2. **Run the training script**:
-   ```bash
-   python spam-detection/src/spam_detection/train.py
-   ```
-
-3. **Generate and save metrics**:
-   ```bash
-   python spam-detection/src/spam_detection/generate_metrics.py
-   ```
-
----
-
-## Evaluation Methodology
-
-### Train-Test Split
-- **Method**: Stratified train-test split
-- **Ratio**: 80% training, 20% testing
-- **Randomization**: Random seed 42 for reproducibility
-- **Purpose**: Maintains class distribution in both sets
-
-### Cross-Validation
-- **Method**: K-fold cross-validation
-- **Folds**: 5 (or minimum class count if less)
-- **Scoring**: Weighted F1-score
-- **Purpose**: Assesses model generalization
-
-### Confusion Matrix
-Shows the breakdown of:
-- **True Positives (TP)**: Correctly identified spam
-- **True Negatives (TN)**: Correctly identified ham
-- **False Positives (FP)**: Ham incorrectly classified as spam
-- **False Negatives (FN)**: Spam incorrectly classified as ham
-
----
-
-## Performance Expectations
-
-Based on the UCI SMS Spam Collection dataset and Multinomial Naive Bayes:
-
-- **Expected Accuracy**: 95-98%
-- **Expected Precision**: 95-99% (very few false spam alerts)
-- **Expected Recall**: 95-99% (catches most spam)
-- **Expected F1 Score**: 0.95-0.98
-
-*Note: Actual results may vary based on data preprocessing and feature engineering.*
-
----
-
-## Model Artifacts
-
-- **Model File**: `spam-detection/outputs/models/spam_classifier.joblib`
-- **Vectorizer**: Embedded in the joblib pipeline
-- **Confusion Matrix Chart**: `spam-detection/outputs/figures/confusion_matrix.png`
-
----
-
-## Next Steps
-
-1. Run the training pipeline to generate actual metrics
-2. Compare results against expected performance
-3. Investigate any significant deviations
-4. Consider hyperparameter tuning if needed
-5. Deploy model to Django application with confidence metrics
-
+`spam-detection/` contains a separate SMS experiment using the UCI SMS Spam
+Collection and Multinomial Naive Bayes. It has a training script and tests, but
+this repository does not publish a measured performance result for it. Do not
+reuse the email classifier's metrics for that SMS model.
