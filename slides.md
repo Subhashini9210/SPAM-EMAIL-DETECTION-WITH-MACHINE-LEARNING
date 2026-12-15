@@ -1,10 +1,13 @@
-# Presentation Slides Outline — Spam Detection with ML
+# Presentation Slides Outline — SMS Spam Detection with ML
+
+This outline is for the separate SMS classifier under `spam-detection/`, not
+the Django email detector at the repository root.
 
 ---
 
 ## Slide 1: Title
 
-- **Project:** Spam Email / SMS Detection using Machine Learning
+- **Project:** SMS Spam Detection using Machine Learning
 - **Author:** Subhashini (@Subhashini9210)
 - **Supervisor:** [J.Ramu]
 - **Institution:** [Nri it institute of technology/ AIML]
@@ -16,9 +19,8 @@
 ## Slide 2: Problem & Motivation
 
 ### The Problem
-- **Spam is ubiquitous:** 85%+ of emails are spam (Statista, 2024)
-- **User Impact:** Clutters inboxes, wastes time, risks phishing attacks
-- **Business Cost:** Server load, bandwidth, infrastructure costs
+- **User Impact:** Unwanted texts clutter messages and may use deceptive offers or links
+- **Security Risk:** Scam messages can attempt to trick recipients into sharing information
 
 ### Why This Matters
 - 📧 Improves user experience (clean inbox)

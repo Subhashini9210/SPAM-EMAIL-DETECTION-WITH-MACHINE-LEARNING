@@ -1,7 +1,11 @@
-# Final Year Project Report — Spam Email Detection
+# SMS Spam Classification Report (Separate Project)
+
+This report covers only the SMS classifier in `spam-detection/`. It does not
+describe the Django email detector at the repository root; see
+`FINAL_YEAR_PROJECT_REPORT.md` for that project.
 
 ## Title
-Spam Email / SMS Detection using Machine Learning
+SMS Spam Detection using Machine Learning
 
 ## Author
 Subhashini (@Subhashini9210)
