@@ -13,15 +13,8 @@ MINIMUM_CONFIDENCE_MARGIN = 1.25
 
 
 def get_model_path():
-    """Return the current model location, with a compatibility fallback for older project layouts."""
-    candidates = [
-        settings.BASE_DIR / "spam-detection" / "outputs" / "models" / "spam_classifier.joblib",
-        settings.BASE_DIR / "artifacts" / "spam_classifier.joblib",
-    ]
-    for model_path in candidates:
-        if model_path.exists():
-            return model_path
-    return candidates[0]
+    """Return the email classifier artifact, separate from the SMS exercise model."""
+    return settings.BASE_DIR / "artifacts" / "spam_classifier.joblib"
 
 
 @lru_cache(maxsize=1)

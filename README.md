@@ -12,6 +12,8 @@ python -m venv .venv
 python -m pip install -r requirements.txt
 ```
 
+See [SETUP_INSTRUCTIONS.md](SETUP_INSTRUCTIONS.md) for Windows and Unix commands. The root setup scripts run the checks and start the Django app.
+
 ## Train the email classifier
 
 Provide a CSV with `label` and `message` columns, or an extracted Apache SpamAssassin corpus directory containing ham and spam folders:
@@ -21,7 +23,7 @@ python train_model.py path\to\spam_messages.csv
 python train_model.py path\to\spamassassin-corpus
 ```
 
-For different CSV column names, pass `--label-column` and `--text-column`. Training evaluates a stratified 80/20 split, prints accuracy, a confusion matrix, precision, recall, and F1 scores, then saves the pipeline to `spam-detection/outputs/models/spam_classifier.joblib`. It also writes a compatibility copy to `artifacts/spam_classifier.joblib`; the Django app checks both locations. Labels are normalized to `ham` and `spam`; `no`/`yes` and `0`/`1` are accepted, while unknown labels are rejected.
+For different CSV column names, pass `--label-column` and `--text-column`. Training evaluates a stratified 80/20 split, prints accuracy, a confusion matrix, precision, recall, and F1 scores, then saves the email pipeline to `artifacts/spam_classifier.joblib`. The standalone SMS exercise saves to its own `spam-detection/outputs/models/` directory and cannot replace the Django app's model. Labels are normalized to `ham` and `spam`; `no`/`yes` and `0`/`1` are accepted, while unknown labels are rejected.
 
 ## Run the web app
 
@@ -37,6 +39,8 @@ Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/). The app reports when no c
 The bundled model was trained on 2,796 messages from the SpamAssassin `easy_ham_2` and `spam_2` folders with a stratified 80/20 split and random seed 42. The held-out set scored 97.86% accuracy, with confusion matrix `[[276, 4], [8, 272]]` (true rows, predicted columns; ham then spam). These results come from an older public corpus and do not guarantee performance on current email. The app can return an uncertain result for low-margin predictions. The reported confidence threshold was selected after observing held-out results, so its coverage and accuracy are exploratory rather than an independent validation.
 
 Dataset reference: Apache SpamAssassin [public mail corpus](https://spamassassin.apache.org/old/publiccorpus/readme.html). Do not send corpus samples to live mail systems.
+
+The measured results and their limitations are documented in [report.md](report.md) and [PERFORMANCE_METRICS.md](PERFORMANCE_METRICS.md). The submission documents are available as [report.pdf](report.pdf) and [slides.pdf](slides.pdf), with presentation source in [slides.md](slides.md).
 
 ## Standalone SMS classifier
 

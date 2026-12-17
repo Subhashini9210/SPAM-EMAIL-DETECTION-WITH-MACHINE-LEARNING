@@ -51,6 +51,8 @@ python src\spam_detection\train.py --data path\to\dataset.csv
 The command saves `outputs/models/spam_classifier.joblib` and
 `outputs/figures/confusion_matrix.png`, then prints hold-out accuracy, weighted F1,
 five-fold cross-validation weighted F1, a confusion matrix, and a classification report.
+This artifact belongs to the standalone SMS exercise. The Django email app loads
+`artifacts/spam_classifier.joblib` from the repository root.
 
 ## Predict a new message
 

@@ -1,19 +1,46 @@
 import os
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 from unittest.mock import Mock, patch
 
 from django.test import TestCase, override_settings
 
 from .classification import normalize_label
-from .views import MAX_EMAIL_LENGTH
+from .views import MAX_EMAIL_LENGTH, get_model_path
 
 @override_settings(STORAGES={
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
 })
 class HomeViewTests(TestCase):
+    def test_email_model_path_does_not_use_sms_model_artifact(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            project_root = Path(temp_dir)
+            email_model = project_root / "artifacts" / "spam_classifier.joblib"
+            sms_model = project_root / "spam-detection" / "outputs" / "models" / "spam_classifier.joblib"
+            email_model.parent.mkdir(parents=True)
+            sms_model.parent.mkdir(parents=True)
+            email_model.touch()
+            sms_model.touch()
+
+            with override_settings(BASE_DIR=project_root):
+                self.assertEqual(get_model_path(), email_model)
+
+    def test_sms_model_is_not_used_when_email_model_is_missing(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            project_root = Path(temp_dir)
+            sms_model = project_root / "spam-detection" / "outputs" / "models" / "spam_classifier.joblib"
+            sms_model.parent.mkdir(parents=True)
+            sms_model.touch()
+
+            with override_settings(BASE_DIR=project_root):
+                self.assertEqual(
+                    get_model_path(),
+                    project_root / "artifacts" / "spam_classifier.joblib",
+                )
+
     def test_production_rejects_empty_secret_key(self):
         environment = os.environ.copy()
         environment["DJANGO_DEBUG"] = "false"

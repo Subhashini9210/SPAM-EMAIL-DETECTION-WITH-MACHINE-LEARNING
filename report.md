@@ -1,203 +1,91 @@
-# Final Year Project Report — Spam Email Detection
+# Spam Email Detection Web Application Using Machine Learning
 
-## Title
-Spam Email / SMS Detection using Machine Learning
-
-## Author
-Subhashini (@Subhashini9210)
-
-**Date:** September 2026
-
----
+**Author:** Subhashini (@Subhashini9210)<br />
+**Project:** Spam Email Detection<br />
+**Submission date:** September 2026
 
 ## Abstract
 
-This project implements a machine learning-based spam detection system for SMS messages using the UCI SMS Spam Collection dataset. The system employs a Multinomial Naive Bayes classifier with bag-of-words text features to classify incoming messages as spam or ham.
-
-The project includes dataset validation, model training, evaluation, confusion-matrix visualization, and persistence of the trained model. It is designed to be easily reproducible and includes automated tests and CI configuration for verification.
-
----
+This project implements a web application that classifies pasted email text as spam or ham. A scikit-learn text-classification pipeline is trained on the Apache SpamAssassin public corpus and served through Django. The application validates submitted text, limits message size, and reports uncertain results for predictions with a small decision margin. A stratified hold-out evaluation on 560 messages achieved 97.86% accuracy. The system is a local text-classification tool; it does not connect to a user's mailbox or automatically filter incoming mail.
 
 ## 1. Introduction
 
-### Problem Statement
-Email and SMS spam remains a significant challenge in digital communication, consuming bandwidth, compromising user experience, and potentially facilitating phishing and malware attacks. Manual filtering is impractical at scale, which motivates automated classification using machine learning.
+Unsolicited email can clutter inboxes and expose recipients to deceptive offers and phishing attempts. This project demonstrates a reproducible machine-learning approach to identifying spam from message text and presents the result through a small Django web interface.
 
-### Motivation and Applications
-- **User Experience:** Reduces clutter in inboxes and messaging applications
-- **Security:** Helps prevent phishing attacks and credential theft
-- **Business Efficiency:** Reduces server load and bandwidth consumption
-- **Educational Value:** Demonstrates practical application of NLP and machine learning techniques
+The main goal is to provide an educational prototype with a trained model, input validation, clear prediction feedback, and repeatable evaluation. A separate SMS classification exercise is included elsewhere in the repository but is not the subject of this report.
 
----
+## 2. Dataset
 
-## 2. Related Work
+The email classifier uses 2,796 messages from the Apache SpamAssassin public corpus, using the `easy_ham_2` and `spam_2` folders. The training code parses message subjects and plain-text bodies, skips unreadable files, and labels examples according to their corpus folder.
 
-Classic spam detection approaches include:
-- **Rule-based filters:** Early systems relied on keyword matching and blacklists (limitations: high false positives, easily evaded)
-- **Naive Bayes classifiers:** Probabilistic approach using bag-of-words representation (popular, fast, interpretable)
-- **Support Vector Machines (SVM):** Effective for high-dimensional text features
-- **Deep Learning:** Neural networks and transformers for complex pattern recognition (recent work)
+The corpus is historical and does not represent every current email style, language, or threat. The dataset reference is the [Apache SpamAssassin public mail corpus](https://spamassassin.apache.org/old/publiccorpus/readme.html).
 
-The Multinomial Naive Bayes approach is chosen for this project due to its simplicity, interpretability, and proven effectiveness on text classification tasks in academic literature.
+## 3. Method
 
----
+The training script in `train_model.py` performs the following steps:
 
-## 3. Dataset
+1. Extract the subject and available `text/plain` body from each email.
+2. Normalize supported labels to `ham` and `spam`.
+3. Split the data into an 80/20 stratified training and hold-out set with random seed 42.
+4. Convert text to TF-IDF features using lowercasing, Unicode accent stripping, and unigrams and bigrams.
+5. Train a class-balanced logistic regression classifier with a maximum of 1,000 iterations.
+6. Save the email pipeline to `artifacts/spam_classifier.joblib`.
 
-### Source
-UCI Machine Learning Repository: [SMS Spam Collection Dataset](https://archive.ics.uci.edu/dataset/228/sms+spam+collection)
+The Django app loads this email-specific artifact. The standalone SMS exercise saves to `spam-detection/outputs/models/`, so training it does not overwrite the email model.
 
-### Dataset Characteristics
-- **Total Examples:** 5,574 labelled SMS messages
-- **Classes:** 2 (Spam: 747, Ham: 4,827)
-- **Class Imbalance:** ~13% spam, ~87% legitimate messages
-- **Features:** Raw text messages (variable length)
+## 4. Web application
 
-### Preprocessing Steps
-1. **Data Loading:** Download and parse UCI tab-delimited format
-2. **Validation:** Ensure all rows contain `text` and `label` columns
-3. **Cleaning:** Remove null values, strip whitespace
-4. **Filtering:** Exclude empty text messages
-5. **Stratification:** Maintain class distribution in train-test splits
+The Django interface accepts pasted email text up to 20,000 characters and displays a `Spam`, `Ham`, or `Uncertain` result. Empty and oversized inputs are rejected. The app returns an uncertainty message for low-margin predictions rather than presenting every decision as certain.
 
----
+The model analyzes text only. It does not inspect sender reputation, links, attachments, email headers, or mailbox context, and it should not be treated as a security guarantee.
 
-## 4. Methodology
+## 5. Evaluation
 
-### Feature Extraction
-- **Vectorizer:** scikit-learn `CountVectorizer`
-- **N-grams:** Unigrams (single words) and bigrams (word pairs)
-- **Stop Words:** English stop words removed to focus on meaningful tokens
-- **Representation:** Bag-of-words (term frequency counts)
+The following results were reproduced by running `python train_model.py training_corpus`. The hold-out set contains 560 messages: 280 ham and 280 spam.
 
-### Model
-- **Algorithm:** Multinomial Naive Bayes
-- **Hyperparameter:** Alpha smoothing = 0.5 (Laplace smoothing variant)
-- **Rationale:** Fast, interpretable, suitable for sparse text features
+| Class | Precision | Recall | F1-score | Support |
+|---|---:|---:|---:|---:|
+| Ham | 0.97 | 0.99 | 0.98 | 280 |
+| Spam | 0.99 | 0.97 | 0.98 | 280 |
+| Accuracy |  |  | 0.98 | 560 |
 
-### Train-Test Split
-- **Test Size:** 20% (stratified)
-- **Train Size:** 80%
-- **Stratification:** Maintains class distribution in both splits
-- **Random State:** 42 (reproducibility)
+**Accuracy:** 0.9786 (97.86%)
 
-### Cross-Validation
-- **Method:** 5-fold stratified cross-validation
-- **Metric:** Weighted F1-score (accounts for class imbalance)
-- **Purpose:** Estimate generalization performance
+Confusion matrix (true labels are rows; predicted labels are columns):
 
----
+|  | Predicted ham | Predicted spam |
+|---|---:|---:|
+| Actual ham | 276 | 4 |
+| Actual spam | 8 | 272 |
 
-## 5. Experiments
+These are results from one stratified hold-out split. They are not a guarantee of performance on new or adversarial emails. The confidence-margin behavior is an application rule and has not been independently calibrated on a separate validation dataset.
 
-### Environment
-- **Python Version:** 3.10, 3.11
-- **Dependencies:** scikit-learn, pandas, joblib, matplotlib
-- **Platform:** Linux (GitHub Actions CI/CD)
+## 6. Verification
 
-### Experiment Commands
-```bash
-# Step 1: Download and prepare dataset
-cd spam-detection
-python src/spam_detection/download_data.py
+The repository includes Django tests for the page, input validation, prediction rendering, missing models, and model artifact selection. The SMS exercise has a separate pytest suite.
 
-# Step 2: Train model and generate outputs
-python src/spam_detection/train.py
-
-# Step 3: Run test suite
-cd ..
+```powershell
+python manage.py check
+python manage.py test
 python -m pytest -q
 ```
 
-### Hyperparameters Explored
-- Alpha (smoothing parameter): 0.5 (selected)
-- N-gram range: (1, 2) — unigrams and bigrams (selected)
-- Stop words: English (selected)
+The CI workflows install project dependencies and run these tests. A passing local run does not confirm the status of the latest remote GitHub Actions run.
 
----
+## 7. Limitations and future work
 
-## 6. Results
-
-Important: populate these values by running the project locally before final submission:
-
-```bash
-cd spam-detection
-python src/spam_detection/train.py
-```
-
-### Hold-Out Set Metrics (20% Test Set)
-- **Accuracy:** [Run the model and insert the actual value]
-- **Weighted F1-Score:** [Run the model and insert the actual value]
-- **Precision (per class):** [Insert values from the classification report]
-
-### Cross-Validation Metrics
-- **5-Fold Cross-Validation Weighted F1:** [Run the model and insert the actual value]
-
-### Confusion Matrix
-Generated figure saved to: `spam-detection/outputs/figures/confusion_matrix.png`
-
-**Interpretation:**
-- True Negatives (TN): Legitimate messages correctly classified
-- False Positives (FP): Legitimate messages misclassified as spam
-- False Negatives (FN): Spam messages misclassified as legitimate
-- True Positives (TP): Spam messages correctly classified
-
-### Classification Report
-```text
-[Insert the actual output from: python src/spam_detection/train.py]
-```
-
----
-
-## 7. Limitations and Future Work
-
-### Limitations
-1. **Text-Only Model:** Ignores sender reputation, IP reputation, email headers
-2. **Limited Feature Engineering:** Bag-of-words discards word order and context
-3. **Class Imbalance:** 87% of data is legitimate; minority class underrepresented
-4. **Dataset Age:** UCI collection is historical; spam patterns evolve
-5. **Language:** Primarily English; generalization to other languages unclear
-6. **No Temporal Dynamics:** Treats each message independently
-
-### Suggested Improvements
-1. **Feature Engineering:** TF-IDF weighting, word embeddings (Word2Vec, GloVe)
-2. **Advanced Models:** Logistic Regression, SVM, Gradient Boosting, Neural Networks
-3. **Ensemble Methods:** Combine multiple classifiers for robustness
-4. **Cost-Sensitive Learning:** Assign higher cost to false positives
-5. **Active Learning:** Continuously retrain on new labelled examples
-6. **Deployment:** API wrapper for real-time classification, monitoring pipeline
-
----
+- The classifier uses message text only and does not inspect email metadata or attachments.
+- The training corpus is historical and limited in coverage.
+- Only a fixed train/hold-out evaluation is reported; additional external validation would strengthen the results.
+- The uncertainty threshold should be calibrated on a separate validation set before production use.
+- Production deployment would require monitoring, a durable database where needed, and evaluation on representative current data.
 
 ## 8. Conclusion
 
-This project demonstrates a practical machine learning approach to SMS spam detection using Multinomial Naive Bayes on the UCI SMS Spam Collection. The approach is fast, interpretable, and well-suited as a baseline for text classification. The workflow includes validation, feature extraction, training, evaluation, and deployment-ready model persistence.
+The project provides a working Django prototype for text-based email spam classification, a reproducible training script, a bundled model, and automated tests. The measured hold-out accuracy is 97.86% on the selected historical corpus. This result is useful as an educational baseline, not a guarantee that every email will be classified correctly.
 
----
+## References
 
-## 9. References
-
-1. UCI Machine Learning Repository - SMS Spam Collection Dataset  
-   https://archive.ics.uci.edu/dataset/228/sms+spam+collection
-
-2. scikit-learn Documentation - Text Feature Extraction  
-   https://scikit-learn.org/stable/modules/feature_extraction.html#text-feature-extraction
-
-3. scikit-learn Documentation - Naive Bayes  
-   https://scikit-learn.org/stable/modules/naive_bayes.html
-
-4. Bird, S., Klein, E., & Loper, E. (2009). "Natural Language Processing with Python"  
-   O'Reilly Media, Inc.
-
-5. Spam Detection Survey: Recent Approaches and Challenges  
-   (Use a relevant conference or survey paper as required by your university)
-
----
-
-**To submit:** Convert this Markdown to PDF using:
-```bash
-pandoc report.md -o report.pdf
-```
-
-Then commit `report.pdf` to the repository and verify it renders correctly on GitHub.
+1. Apache SpamAssassin, [Public Mail Corpus](https://spamassassin.apache.org/old/publiccorpus/readme.html).
+2. scikit-learn, [Working With Text Data](https://scikit-learn.org/stable/tutorial/text_analytics/working_with_text_data.html).
+3. scikit-learn, [Logistic Regression](https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression).
