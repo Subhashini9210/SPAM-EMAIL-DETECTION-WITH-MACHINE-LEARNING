@@ -95,6 +95,18 @@ class HomeViewTests(TestCase):
         self.assertContains(response, "Uncertain")
         self.assertContains(response, "Review it manually.")
 
+    def test_probability_only_pipeline_is_supported(self):
+        model = Mock(spec=["predict", "predict_proba", "classes_"])
+        model.predict.return_value = ["spam"]
+        model.predict_proba.return_value = [[0.25, 0.75]]
+        model.classes_ = ["ham", "spam"]
+
+        with patch("detector.views.get_model", return_value=model):
+            response = self.client.post("/", {"email_text": "Claim your prize"})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Spam")
+
     def test_non_finite_confidence_is_rejected(self):
         model = Mock()
         model.predict.return_value = ["spam"]
