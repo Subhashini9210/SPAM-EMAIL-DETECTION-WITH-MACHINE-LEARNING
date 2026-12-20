@@ -1,54 +1,71 @@
-# Setup and Execution
+# Setup and Run
 
-The primary project is a Django web app that classifies pasted email text. The SMS classifier in `spam-detection/` is a separate exercise with its own model artifact.
+This repository contains two separate text-classification projects: a Django
+email detector at the repository root and an SMS experiment in
+`spam-detection/`. Install dependencies and run tests from the directory
+belonging to the project you want to use.
 
-## Requirements
+## Django email detector
 
-- Python 3.10 or newer
-- Windows PowerShell, Command Prompt, or a Unix-like shell
+Create a virtual environment and install the root dependencies:
 
-## Run the email web app
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
 
-From the repository root:
+On Windows PowerShell, activate with:
 
 ```powershell
-python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-python manage.py check
-python manage.py test
+```
+
+Run the app:
+
+```bash
 python manage.py migrate
 python manage.py runserver
 ```
 
-Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/). The checked-in demo classifier is loaded from `artifacts/spam_classifier.joblib`. The local development server stops when its process exits and is not intended for public production hosting.
+Open `http://127.0.0.1:8000/`. The repository includes a bundled model for a
+local demo. If you want to train a new email model, provide labeled data:
 
-On macOS or Linux, activate the environment with `source .venv/bin/activate`; the remaining commands are the same.
-
-## Retrain the email classifier
-
-Provide a labeled CSV with `label` and `message` columns, a tab-separated labeled file, or an extracted Apache SpamAssassin corpus:
-
-```powershell
-python train_model.py path\to\messages.csv
-python train_model.py path\to\spamassassin-corpus
+```bash
+python train_model.py path/to/spam_messages.csv
+python train_model.py path/to/extracted-spamassassin-corpus
 ```
 
-The training script reports hold-out metrics and saves only the email model to `artifacts/spam_classifier.joblib`. The standalone SMS training script uses `spam-detection/outputs/models/` and does not replace the Django app's model.
+A CSV must contain `label` and `message` columns by default. See `README.md`
+for supported labels, alternate column names, corpus folder names, and the
+reported evaluation reference.
 
-## Run the SMS exercise (optional)
+Run the Django tests from the repository root:
 
-```powershell
-Set-Location spam-detection
+```bash
+python manage.py test
+```
+
+## Separate SMS classifier
+
+From `spam-detection/`, create/activate a virtual environment and install that
+directory's requirements:
+
+```bash
 python -m pip install -r requirements.txt
-python src\spam_detection\download_data.py
-python src\spam_detection\train.py
-Set-Location ..
+python src/spam_detection/download_data.py
+python src/spam_detection/train.py
+python src/spam_detection/train.py --predict "Congratulations! You won a free prize."
 python -m pytest -q
 ```
 
-Downloading the SMS dataset requires an internet connection. Its trained model and outputs belong to the SMS exercise, not the Django email app.
+This trains the separate SMS model from the UCI SMS Spam Collection. Its
+metrics must not be conflated with the email model's reported SpamAssassin
+results.
 
 ## Deployment
 
-`render.yaml` describes a Render web service. Render should provide `DJANGO_SECRET_KEY`; production must use `DJANGO_DEBUG=false` and an allowed hostname. SQLite storage on a free ephemeral service is not durable, and the free tier may sleep when idle. For a persistent public deployment, configure durable storage or a managed database and verify the deployment's health check.
+`render.yaml` configures a Render service. For deployment, set
+`DJANGO_DEBUG=false`, provide a unique `DJANGO_SECRET_KEY`, and configure
+`DJANGO_ALLOWED_HOSTS` for the intended hostnames. Review the production
+settings and data persistence limitations before using the service.

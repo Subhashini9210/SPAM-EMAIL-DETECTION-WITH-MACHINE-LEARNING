@@ -1,24 +1,45 @@
-# Email Classifier Performance Metrics
+# Email Classifier Performance
 
-These are the measured hold-out results for the Django email classifier, reproduced with:
+## Reported hold-out evaluation
 
-```powershell
-python train_model.py training_corpus
+The repository README reports the following results for the bundled email
+classifier. The model was trained on 2,796 messages from the Apache SpamAssassin
+`easy_ham_2` and `spam_2` folders. Evaluation used a stratified 80/20 split with
+random seed 42.
+
+| Metric | Reported result |
+| --- | ---: |
+| Accuracy | 97.86% |
+| Spam precision | 98.55% |
+| Spam recall | 97.14% |
+| Spam F1 | 97.84% |
+| Hold-out messages | 560 |
+
+Confusion matrix (true labels in rows, predicted labels in columns; ham then
+spam):
+
+```text
+             Predicted ham  Predicted spam
+True ham             276               4
+True spam              8             272
 ```
 
-The evaluation uses a stratified 80/20 split with random seed 42. The held-out set contains 560 messages: 280 ham and 280 spam.
+The classifier uses a scikit-learn pipeline with TF-IDF unigram/bigram features
+and class-weighted Logistic Regression. The hold-out scores are a reference
+reported for the bundled model, not an independently reproduced result in this
+document. The corpus is older and does not establish performance on current
+email.
 
-| Class | Precision | Recall | F1-score | Support |
-|---|---:|---:|---:|---:|
-| Ham | 0.97 | 0.99 | 0.98 | 280 |
-| Spam | 0.99 | 0.97 | 0.98 | 280 |
-| Accuracy |  |  | 0.9786 | 560 |
+The app also abstains on low-margin predictions. Its margin threshold was
+selected after looking at held-out results. The evaluation note in
+`templates/model eva/accuracy_report.md` reports 75.7% coverage and 100%
+accuracy among classified messages at a 1.25 margin. These are exploratory
+figures, not independent validation, and should not be presented without this
+caveat. Cross-validation results have not been reported.
 
-Confusion matrix (true labels are rows; predicted labels are columns):
+## Separate SMS classifier
 
-|  | Predicted ham | Predicted spam |
-|---|---:|---:|
-| Actual ham | 276 | 4 |
-| Actual spam | 8 | 272 |
-
-These results describe one historical SpamAssassin corpus split. They do not establish current real-world performance or calibrate the app's uncertain-result threshold. The separate SMS classifier has its own dataset, model, and metrics.
+`spam-detection/` contains a separate SMS experiment using the UCI SMS Spam
+Collection and Multinomial Naive Bayes. It has a training script and tests, but
+this repository does not publish a measured performance result for it. Do not
+reuse the email classifier's metrics for that SMS model.
