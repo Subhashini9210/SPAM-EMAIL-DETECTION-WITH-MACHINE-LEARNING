@@ -32,6 +32,21 @@ python manage.py runserver
 
 Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/). The app reports when no classifier is available. The bundled model can be used for a local demo; retrain it on data appropriate for your evaluation.
 
+## Demo
+
+The Django interface accepts email text and returns `Spam`, `Ham`, or `Uncertain`.
+It treats low-margin predictions as uncertain and asks the user to review them
+manually.
+
+Representative manual checks:
+
+| Sample | Result |
+| --- | --- |
+| Prize and account-details prompt | Spam |
+| Team meeting and agenda message | Uncertain |
+
+![Spam Email Detector demo](docs/images/spam-email-detector-test-results.png)
+
 ## Evaluation reference
 
 The bundled model was trained on 2,796 messages from the SpamAssassin `easy_ham_2` and `spam_2` folders with a stratified 80/20 split and random seed 42. The held-out set scored 97.86% accuracy, with confusion matrix `[[276, 4], [8, 272]]` (true rows, predicted columns; ham then spam). These results come from an older public corpus and do not guarantee performance on current email. The app can return an uncertain result for low-margin predictions. The reported confidence threshold was selected after observing held-out results, so its coverage and accuracy are exploratory rather than an independent validation.
