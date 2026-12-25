@@ -21,7 +21,7 @@ python train_model.py path\to\spam_messages.csv
 python train_model.py path\to\spamassassin-corpus
 ```
 
-The email pipeline uses TF-IDF unigram/bigram features and class-weighted Logistic Regression. For different CSV column names, pass `--label-column` and `--text-column`. Training evaluates a stratified 80/20 split, prints accuracy, a confusion matrix, precision, recall, and F1 scores, then saves the pipeline to `spam-detection/outputs/models/spam_classifier.joblib`. It also writes a compatibility copy to `artifacts/spam_classifier.joblib`; the Django app checks both locations. Labels are normalized to `ham` and `spam`; `no`/`yes` and `0`/`1` are accepted, while unknown labels are rejected.
+The email pipeline uses TF-IDF unigram/bigram features and class-weighted Logistic Regression. For different CSV column names, pass `--label-column` and `--text-column`. Training evaluates a stratified 80/20 split, prints accuracy, a confusion matrix, precision, recall, and F1 scores, then saves the pipeline to `artifacts/spam_classifier.joblib`. Labels are normalized to `ham` and `spam`; `no`/`yes` and `0`/`1` are accepted, while unknown labels are rejected.
 
 ## Run the web app
 
